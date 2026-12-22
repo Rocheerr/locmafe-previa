@@ -130,11 +130,26 @@ header.nav-open .mobile-nav{display:block}
 }
 @media (max-width:520px){ .hero-search button{padding:12px 16px} .hero-search button .lbl{display:none} }
 
-/* promo strip */
-.promo-strip{background:var(--orange);color:#fff;position:relative}
-.promo-strip::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;
-  background:repeating-linear-gradient(-45deg,#101112 0 15px,#f26a21 15px 30px)}
-.promo-in{display:flex;align-items:center;gap:26px;padding:30px 0 26px;flex-wrap:wrap}
+/* promo strip: a faixa listrada anda (esteira), o texto fica parado */
+.promo-strip{background:var(--orange);color:#fff;position:relative;overflow:hidden}
+.promo-strip::before{content:"";position:absolute;left:-42.4264px;top:0;width:calc(100% + 42.4264px);height:9px;
+  background:repeating-linear-gradient(-45deg,#101112 0 15px,#f26a21 15px 30px);
+  animation:promo-tape 1.2s linear infinite;will-change:transform}
+/* 42.4264px = um ciclo horizontal exato das listras (30px × √2): loop sem emenda */
+@keyframes promo-tape{to{transform:translateX(42.4264px)}}
+.promo-in{display:flex;align-items:center;gap:26px;padding:30px 0 26px;flex-wrap:wrap;
+  transition:transform .65s cubic-bezier(.22,.61,.36,1)}
+.promo-in .txt{transition:opacity .65s ease}
+/* entrada ao rolar: texto em fade e bloco subindo; o botão nunca fica invisível */
+.promo-in.reveal-armed{transform:translateY(22px)}
+.promo-in.reveal-armed .txt{opacity:0}
+.promo-in.reveal-armed.is-visible{transform:none}
+.promo-in.reveal-armed.is-visible .txt{opacity:1}
+@media (prefers-reduced-motion: reduce){
+  .promo-strip::before{animation:none}
+  .promo-in.reveal-armed{transform:none}
+  .promo-in.reveal-armed .txt{opacity:1}
+}
 .promo-in .txt{flex:1 1 420px}
 .promo-in .k{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .promo-in h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;text-transform:uppercase;margin-top:6px}
@@ -881,6 +896,25 @@ body.has-list .to-top{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var
 <script src="assets/eq-data-2.js"></script>
 <script>
 var WA = "551533735323";
+
+/* Promoção: aparece com entrada suave ao rolar até ela (uma vez só).
+   Sem JS ou com movimento reduzido, o conteúdo já nasce visível. */
+(function(){
+  var promo = document.querySelector(".promo-strip .promo-in");
+  if (!promo) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!("IntersectionObserver" in window)) return;
+  promo.classList.add("reveal-armed");
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting){
+        promo.classList.add("is-visible");
+        io.disconnect();
+      }
+    });
+  }, { threshold: 0.2, rootMargin: "0px 0px -6% 0px" });
+  io.observe(promo);
+})();
 var CATEGORIES = [
   { name: "Máquinas pesadas", icon: "i-excavator" },
   { name: "Andaimes", icon: "i-scaffold" },
