@@ -877,6 +877,8 @@ body.has-list .to-top{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var
     </form>
   </div>
 </div>
+<script src="assets/eq-data-1.js"></script>
+<script src="assets/eq-data-2.js"></script>
 <script>
 var WA = "551533735323";
 var CATEGORIES = [
@@ -1084,7 +1086,7 @@ function cardHtml(it){
   var catTag = state.cat === "Todos"
     ? '<span class="cat-tag">' + esc(it[1].split(",")[0]) + '</span>' : '';
   return '<article class="card">' +
-    '<div class="card-img"><img src="assets/eq/' + it[3] + '.jpg" alt="' + esc(it[0]) + ' (imagem ilustrativa)" width="640" height="400" loading="lazy" decoding="async" />' +
+    '<div class="card-img"><img src="' + ((window.EQ_IMG||{})[it[3]]||'') + '" alt="' + esc(it[0]) + ' (imagem ilustrativa)" width="640" height="400" loading="lazy" decoding="async" />' +
       catTag + '<span class="illus">imagem ilustrativa</span></div>' +
     '<div class="card-body"><h3>' + esc(it[0]) + '</h3>' +
       (it[2] ? '<p class="card-note">' + esc(it[2]) + '</p>' : '') +
